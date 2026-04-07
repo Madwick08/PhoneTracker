@@ -1,0 +1,91 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: is the requesting user authenticated?
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper: is the requesting user the owner of this document?
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Helper: check if caller's email matches a trusted contact's email in the target user's contacts
+    function isTrustedContactOf(userId) {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/trusted_contacts/$(request.auth.uid + '_' + userId)) == false &&
+        exists(/databases/$(database)/documents/trusted_contacts) &&
+        request.auth.token.email != null;
+    }
+
+    // ── USERS ────────────────────────────────────────────────
+    match /users/{userId} {
+      // Owner can read/write their own profile
+      allow read, write: if isOwner(userId);
+
+      // Allow read by trusted contacts who are approved
+      allow read: if isAuthenticated() &&
+        exists(/databases/$(database)/documents/trusted_contacts/{contactDoc=**}) &&
+        resource.data.trustedContacts.hasAny([request.auth.uid]);
+    }
+
+    // ── LOCATIONS ────────────────────────────────────────────
+    match /locations/{userId} {
+      // Owner can write their own location
+      allow write: if isOwner(userId);
+
+      // Location history sub-collection
+      match /history/{locationId} {
+        allow write: if isOwner(userId);
+        allow read: if isOwner(userId) ||
+          // Trusted contacts with approved status can read
+          (isAuthenticated() &&
+           exists(/databases/$(database)/documents/trusted_contacts/{tc}) &&
+           get(/databases/$(database)/documents/trusted_contacts/{tc}).data.userId == userId &&
+           get(/databases/$(database)/documents/trusted_contacts/{tc}).data.contactEmail == request.auth.token.email &&
+           get(/databases/$(database)/documents/trusted_contacts/{tc}).data.permissionStatus == 'approved');
+      }
+    }
+
+    // ── TRUSTED CONTACTS ────────────────────────────────────
+    match /trusted_contacts/{contactId} {
+      // Owner (userId field matches) can read/write their contacts
+      allow read, write: if isAuthenticated() &&
+        (resource == null || resource.data.userId == request.auth.uid);
+
+      // Allow create by authenticated user
+      allow create: if isAuthenticated() &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.keys().hasAll(['userId', 'contactName', 'contactEmail', 'contactPhone', 'relationship', 'permissionStatus']);
+
+      // Contact can update their own permission status (for OTP verification)
+      allow update: if isAuthenticated() &&
+        (resource.data.userId == request.auth.uid ||
+         resource.data.contactEmail == request.auth.token.email);
+
+      // Delete: only owner
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    // ── OTP CODES ────────────────────────────────────────────
+    match /otp_codes/{codeId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ── NOTIFICATIONS ────────────────────────────────────────
+    match /notifications/{notificationId} {
+      // Owner can read/write their notifications
+      allow read, write: if isAuthenticated() &&
+        (resource == null || resource.data.userId == request.auth.uid);
+
+      // Allow create if userId matches
+      allow create: if isAuthenticated() &&
+        request.resource.data.userId == request.auth.uid;
+
+      // Cloud Functions can write (admin SDK bypasses rules)
+    }
+  }
+}

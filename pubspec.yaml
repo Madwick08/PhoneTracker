@@ -1,0 +1,77 @@
+name: phone_tracker
+description: Lost Phone Locator - Track your phone using trusted contacts
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Firebase
+  firebase_core: ^3.3.0
+  firebase_auth: ^5.1.4
+  cloud_firestore: ^5.2.1
+  firebase_messaging: ^15.0.4
+  firebase_database: ^11.1.2
+
+  # Google Sign-In
+  google_sign_in: ^6.2.1
+
+  # Maps
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+
+  # Location
+  geolocator: ^12.0.0
+  geocoding: ^3.0.0
+
+  # Battery
+  battery_plus: ^6.0.2
+
+  # Background Tasks
+
+  # Notifications
+  flutter_local_notifications: ^20.1.0
+
+  # State Management
+  provider: ^6.1.2
+
+  # UI
+  lottie: ^3.1.2
+  shimmer: ^3.0.0
+  flutter_svg: ^2.0.10+1
+  cached_network_image: ^3.3.1
+  google_fonts: ^6.2.1
+  percent_indicator: ^4.2.3
+  flutter_animate: ^4.5.0
+  animations: ^2.0.11
+
+  # Utilities
+  shared_preferences: ^2.3.1
+  intl: ^0.19.0
+  uuid: ^4.4.2
+  http: ^1.2.2
+  permission_handler: ^11.3.1
+  url_launcher: ^6.3.0
+  connectivity_plus: ^6.0.3
+  device_info_plus: ^10.1.2
+  package_info_plus: ^8.0.2
+
+  cupertino_icons: ^1.0.8
+  cloud_functions: ^5.6.2
+  flutter_background_service: ^5.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/animations/
+    - assets/icons/

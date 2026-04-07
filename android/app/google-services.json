@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "526751275693",
+    "project_id": "phonetrack-d5acb",
+    "storage_bucket": "phonetrack-d5acb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:526751275693:android:06139b5438a667dd6c8424",
+        "android_client_info": {
+          "package_name": "com.example.phone_tracker"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDq_6eLY_BFStkzAcOZla2AsiM04rUCSqc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
